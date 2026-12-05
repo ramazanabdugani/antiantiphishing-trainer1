@@ -5,15 +5,20 @@ export default function Admin({ reports, onStatus, onAddArticle }) {
   const [title, setTitle] = useState('')
   const [text, setText] = useState('')
   const [added, setAdded] = useState(false)
+  const [error, setError] = useState('')
 
   function addArticle(event) {
     event.preventDefault()
     const cleanTitle = title.trim()
     const cleanText = text.trim()
-    if (!cleanTitle || !cleanText) return
+    if (!cleanTitle || !cleanText) {
+      setError('Заполните заголовок и текст материала.')
+      return
+    }
     onAddArticle({ id: `custom-${Date.now().toString(36)}`, title: cleanTitle, text: cleanText })
     setTitle('')
     setText('')
+    setError('')
     setAdded(true)
   }
 
@@ -39,11 +44,12 @@ export default function Admin({ reports, onStatus, onAddArticle }) {
       <h3 className="lab">Добавить учебный материал</h3>
       <form onSubmit={addArticle}>
         <label htmlFor="article-title">Заголовок</label>
-        <input id="article-title" value={title} maxLength="100" onChange={(event) => { setTitle(event.target.value); setAdded(false) }} />
+        <input id="article-title" value={title} maxLength="100" onChange={(event) => { setTitle(event.target.value); setAdded(false); setError('') }} />
         <label htmlFor="article-text">Текст</label>
-        <textarea id="article-text" rows="4" maxLength="2000" value={text} onChange={(event) => { setText(event.target.value); setAdded(false) }} />
+        <textarea id="article-text" rows="4" maxLength="2000" value={text} onChange={(event) => { setText(event.target.value); setAdded(false); setError('') }} />
         <button className="btn" type="submit">Добавить материал</button>
       </form>
+      {error && <p className="error" role="alert">{error}</p>}
       {added && <p className="done" role="status">Материал добавлен в текущую сессию.</p>}
     </div>
   )
